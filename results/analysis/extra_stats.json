@@ -1,14 +1,30 @@
 {
  "oracle:validation:base": 93,
+ "oracle:validation:sft_a25": 98,
+ "oracle:validation:sft_a50": 104,
  "oracle:validation:sft_v9": 108,
  "oracle:validation:soup14": 109,
  "oracle:test:base": 189,
+ "oracle:test:sft_a25": 194,
+ "oracle:test:sft_a50": 202,
  "oracle:test:sft_v9": 207,
  "oracle:test:soup14": 209,
  "feedback:base": {
   "triggered": 122,
   "repeated_query": 110,
   "fixed_vs_core": 0,
+  "broken_vs_core": 0
+ },
+ "feedback:sft_a25": {
+  "triggered": 84,
+  "repeated_query": 71,
+  "fixed_vs_core": 3,
+  "broken_vs_core": 0
+ },
+ "feedback:sft_a50": {
+  "triggered": 59,
+  "repeated_query": 53,
+  "fixed_vs_core": 1,
   "broken_vs_core": 0
  },
  "feedback:sft_v9": {
@@ -34,6 +50,30 @@
  "failures:base:HPRFVA": {
   "false_pass": 39,
   "no_public_match": 24
+ },
+ "failures:sft_a25:core": {
+  "false_pass": 21,
+  "no_public_match": 84
+ },
+ "failures:sft_a25:HPRA": {
+  "false_pass": 30,
+  "no_public_match": 23
+ },
+ "failures:sft_a25:HPRFVA": {
+  "false_pass": 34,
+  "no_public_match": 19
+ },
+ "failures:sft_a50:core": {
+  "false_pass": 26,
+  "no_public_match": 59
+ },
+ "failures:sft_a50:HPRA": {
+  "false_pass": 28,
+  "no_public_match": 19
+ },
+ "failures:sft_a50:HPRFVA": {
+  "false_pass": 28,
+  "no_public_match": 14
  },
  "failures:sft_v9:core": {
   "false_pass": 10,
@@ -71,6 +111,30 @@
   "tool_calls": 5.558,
   "completions": 2.171
  },
+ "cost:sft_a25:core": {
+  "tool_calls": 2.704,
+  "completions": 1.0
+ },
+ "cost:sft_a25:HPRA": {
+  "tool_calls": 5.021,
+  "completions": 1.0
+ },
+ "cost:sft_a25:HPRFVA": {
+  "tool_calls": 5.588,
+  "completions": 2.125
+ },
+ "cost:sft_a50:core": {
+  "tool_calls": 2.825,
+  "completions": 1.0
+ },
+ "cost:sft_a50:HPRA": {
+  "tool_calls": 5.058,
+  "completions": 1.0
+ },
+ "cost:sft_a50:HPRFVA": {
+  "tool_calls": 5.358,
+  "completions": 2.083
+ },
  "cost:sft_v9:core": {
   "tool_calls": 2.883,
   "completions": 1.0
@@ -99,6 +163,14 @@
   "hint_off": 7.08,
   "hint_on": -1.67
  },
+ "vote_given_hint:validation:sft_a25": {
+  "hint_off": 5.42,
+  "hint_on": 0.94
+ },
+ "vote_given_hint:validation:sft_a50": {
+  "hint_off": 5.83,
+  "hint_on": 0.83
+ },
  "vote_given_hint:validation:sft_v9": {
   "hint_off": 2.29,
   "hint_on": -0.83
@@ -110,6 +182,14 @@
  "vote_given_hint:test:base": {
   "hint_off": 6.04,
   "hint_on": 0.31
+ },
+ "vote_given_hint:test:sft_a25": {
+  "hint_off": 4.27,
+  "hint_on": 0.94
+ },
+ "vote_given_hint:test:sft_a50": {
+  "hint_off": 4.06,
+  "hint_on": 2.5
  },
  "vote_given_hint:test:sft_v9": {
   "hint_off": 1.67,
@@ -126,6 +206,20 @@
    "HR",
    "HRA",
    "HPRA"
+  ],
+  "sft_a25": [
+   "core",
+   "H",
+   "HR",
+   "HPR",
+   "HPRA",
+   "HPRVA"
+  ],
+  "sft_a50": [
+   "core",
+   "H",
+   "HR",
+   "HPR"
   ],
   "sft_v9": [
    "core",

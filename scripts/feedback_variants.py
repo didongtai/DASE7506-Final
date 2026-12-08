@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from harness.agent import COMPONENTS, harness_name  # noqa: E402
 
-WEIGHTS = ("base", "sft_v9", "soup14")
+WEIGHTS = ("base", "sft_a25", "sft_a50", "sft_v9", "soup14")
 VARIANTS = {"greedy": ROOT / "results" / "grid", "sample": ROOT / "results" / "grid_fs",
             "resample": ROOT / "results" / "grid_rs"}
 OUT = ROOT / "results" / "analysis" / "feedback_variants.json"

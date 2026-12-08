@@ -20,8 +20,8 @@ from meta import CFG  # noqa: E402
 FIG = ROOT / "report" / "figures"
 OUTPDF = ROOT / "report" / CFG["pdf_name"]
 
-W = ("base", "sft_v9", "soup14")
-WL = {"base": "Base", "sft_v9": "SFT", "soup14": "Soup"}
+W = ("base", "sft_a25", "sft_a50", "sft_v9", "soup14")
+WL = {"base": "Base", "sft_a25": "SFT/4", "sft_a50": "SFT/2", "sft_v9": "SFT", "soup14": "Soup"}
 CN = {"H": "Hint", "P": "Probe", "R": "Repair", "F": "Feedback", "V": "Vote", "A": "Audit"}
 COMP = ("H", "P", "R", "F", "V", "A")
 

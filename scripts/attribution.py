@@ -90,7 +90,7 @@ def main():
                 r["interactions"][w][c + d] = {"value": round(100 * float(it.mean()), 2),
                                                "ci": ci(it, idx)}
         # Two-player game: weights in {base, trained} x harness in {core, target}.
-        for tw in ("sft_v9", "soup14"):
+        for tw in [w for w in WEIGHTS if w != "base"]:
             for th in ("HPRFVA", "HPRA"):
                 v0 = P[("base", "core")].mean()
                 vw = P[(tw, "core")].mean()
@@ -126,7 +126,7 @@ def make_figure(res):
 
     plt.rcParams.update({"font.size": 7, "font.family": "serif", "axes.linewidth": 0.5})
     for split, r in res.items():
-        fig, axes = plt.subplots(1, 3, figsize=(3.45, 1.45))
+        fig, axes = plt.subplots(1, len(WEIGHTS), figsize=(3.45, 1.05))
         mats = []
         for w in WEIGHTS:
             m = np.full((N, N), np.nan)
@@ -140,21 +140,22 @@ def make_figure(res):
             im = ax.imshow(m, cmap="RdBu", vmin=-lim, vmax=lim)
             for i in range(N - 1):
                 for j in range(N - 1):
-                    if not np.isnan(m[i, j]) and abs(m[i, j]) >= 1.0:
-                        ax.text(j, i, f"{m[i, j]:+.0f}", ha="center", va="center", fontsize=4.6,
+                    if not np.isnan(m[i, j]) and abs(m[i, j]) >= 1.5:
+                        ax.text(j, i, f"{m[i, j]:+.0f}", ha="center", va="center", fontsize=3.8,
                                 color="white" if abs(m[i, j]) > 0.6 * lim else "black")
             ax.set_xticks(range(N - 1))
             ax.set_yticks(range(N - 1))
-            ax.set_xticklabels(COMPONENTS[:-1], fontsize=5.5)
-            ax.set_yticklabels(COMPONENTS[1:] if w == "base" else [], fontsize=5.5)
+            ax.set_xticklabels(COMPONENTS[:-1], fontsize=4.6)
+            ax.set_yticklabels(COMPONENTS[1:] if w == "base" else [], fontsize=4.6)
             ax.tick_params(length=0, pad=1)
-            ax.set_title(WLABEL[w], fontsize=7, pad=2)
+            ax.set_title(WLABEL[w], fontsize=6, pad=1.5)
             for s in ax.spines.values():
                 s.set_visible(False)
-        cb = fig.colorbar(im, ax=axes, fraction=0.025, pad=0.02)
+        cax = fig.add_axes([0.92, 0.14, 0.012, 0.68])
+        cb = fig.colorbar(im, cax=cax, ticks=[-4, 0, 4])
         cb.ax.tick_params(labelsize=5, length=1.5)
         cb.outline.set_linewidth(0.3)
-        fig.subplots_adjust(left=0.05, right=0.88, top=0.88, bottom=0.08, wspace=0.08)
+        fig.subplots_adjust(left=0.04, right=0.91, top=0.86, bottom=0.1, wspace=0.06)
         fig.savefig(FIG / f"interactions_{split}.pdf")
         fig.savefig(FIG / f"interactions_{split}.png", dpi=300)
         plt.close(fig)

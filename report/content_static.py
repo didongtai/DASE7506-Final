@@ -17,9 +17,10 @@ INTRO = [
     "a 0.6B-parameter SQL-repair agent that works through real tools under a strict budget, isolate "
     "six harness components (shared hints, database-value probing, deterministic AST repair, "
     "execution-feedback revision, multi-view voting and a structural audit) around a fixed core loop, "
-    "and evaluate all 2<super>6</super> = 64 harnesses with each of three policies: the base model, "
-    "a single-seed LoRA SFT adapter and a 14-checkpoint LoRA soup. Every one of the "
-    "192 &#215; 360 = 69,120 episodes runs through the official tools and is graded on three "
+    "and evaluate all 2<super>6</super> = 64 harnesses with each of five policies: the base model, "
+    "a single-seed LoRA SFT adapter, two interpolations between them (a quarter and a half of the "
+    "LoRA update) and a 14-checkpoint LoRA soup. Every one of the "
+    "320 &#215; 360 = 115,200 episodes runs through the official tools and is graded on three "
     "database instances. The full factorial lets us estimate each component's average effect "
     "<i>per policy</i> with paired confidence intervals, rather than one ablation path. We ask:",
 ]
@@ -36,10 +37,10 @@ RQS = [
 
 CONTRIB = (
     "Our contributions are (i) a modular, budget-compliant harness whose six components can be "
-    "switched independently; (ii) a complete 3 &#215; 64 factorial on validation and test with "
+    "switched independently; (ii) a complete 5 &#215; 64 factorial on validation and test with "
     "per-task outcomes, costs and every model completion released; (iii) an analysis of main "
     "effects, exact Shapley attributions, policy &#215; component interactions, harness search with "
-    "a held-out acceptance rule and cross-policy transfer; (iv) a controlled follow-up (384 more "
+    "a held-out acceptance rule and cross-policy transfer; (iv) a controlled follow-up (640 more "
     "cells) showing <i>why</i> execution feedback fails for a small model; and (v) an exact replay "
     "mechanism that reproduces all numbers on a CPU in minutes."
 )
@@ -95,15 +96,19 @@ SETUP_TASK = (
 )
 
 SETUP_POLICIES = (
-    "All policies share <font face='Courier'>Qwen/Qwen3-0.6B</font> at a pinned revision, "
+    "All policies share <font face='Courier'>Qwen/Qwen3-0.6B</font> [14] at a pinned revision, "
     "greedy decoding, thinking disabled and at most 256 new tokens. <b>Base</b> is the unchanged "
     "model. <b>SFT</b> adds a single-seed rank-32 LoRA adapter (20M parameters) trained for 3 epochs "
     "on repair views of the training split. <b>Soup</b> adds a rank-96 adapter (61M parameters) "
     "obtained by merging 14 LoRA checkpoints (7 runs &#215; 2 epochs, some trained on on-policy failure "
     "trajectories mined with schema-disjoint folds of the training split) through an exact QR-SVD "
     "projection. Both adapters were trained earlier, only on training tasks, in the prompt format the "
-    "harness uses, and are held fixed here. The three policies therefore form an ordered "
-    "competence axis without any training inside this study."
+    "harness uses, and are held fixed here. To place policies <i>between</i> Base and SFT we "
+    "scale the SFT update: <b>SFT/4</b> and <b>SFT/2</b> reuse its LoRA matrices with "
+    "&#945; = 16 and 32 instead of 64, i.e. &#952; = &#952;<sub>0</sub> + &#955;&#916;<sub>SFT</sub> "
+    "with &#955; = 1/4 and 1/2, a weight-space interpolation in the spirit of WiSE-FT [15]. "
+    "The five policies form an ordered competence axis (40.4, 56.2, 64.6, 70.0 and 69.6% "
+    "with the core loop on test) without any training inside this study."
 )
 
 SETUP_HARNESS = (
@@ -141,8 +146,8 @@ REPRO = (
     "Every completion is stored in a content-addressed cache keyed by the weights identifier, the "
     "exact chat messages and the decoding parameters (sampled completions also store the seed). "
     "In <i>replay</i> mode the harness reads completions from this cache, so the whole grid (all "
-    "384 cells, all official traces and scores) is rebuilt on a laptop CPU without the model in "
-    "about 15 minutes, and a script checks that every cell, task outcome and tool trace equals the "
+    "640 cells, all official traces and scores) is rebuilt on a laptop CPU without the model in "
+    "about 20 minutes, and a script checks that every cell, task outcome and tool trace equals the "
     "shipped grid. This check exposed, and we fixed, one dependence on Python's hash order (a "
     "set iteration in the foreign-key join repair); after the fix, replays under different hash "
     "seeds are identical. In <i>live</i> mode the completions are regenerated on a GPU. The "
@@ -166,5 +171,6 @@ REFS = [
     "A. Madaan <i>et al.</i>, “Self-Refine: Iterative refinement with self-feedback,” in <i>Proc. NeurIPS</i>, 2023.",
     "T. Yu <i>et al.</i>, “Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and text-to-SQL,” in <i>Proc. EMNLP</i>, 2018.",
     "Qwen Team, “Qwen3 technical report,” arXiv:2505.09388, 2025.",
+    "M. Wortsman <i>et al.</i>, “Robust fine-tuning of zero-shot models,” in <i>Proc. CVPR</i>, 2022.",
     "S. Raschka, <i>Build a Reasoning Model (From Scratch)</i>. Manning, 2025.",
 ]

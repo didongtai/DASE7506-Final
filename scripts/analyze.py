@@ -22,8 +22,12 @@ GRID = ROOT / "results" / "grid"
 OUT = ROOT / "results" / "analysis"
 FIG = ROOT / "report" / "figures"
 TAB = ROOT / "report" / "tables"
-WEIGHTS = ("base", "sft_v9", "soup14")
-WLABEL = {"base": "Base", "sft_v9": "SFT", "soup14": "Soup"}
+WEIGHTS = ("base", "sft_a25", "sft_a50", "sft_v9", "soup14")
+WLABEL = {"base": "Base", "sft_a25": "SFT/4", "sft_a50": "SFT/2", "sft_v9": "SFT", "soup14": "Soup"}
+WCOLOR = {"base": "#9aa5b1", "sft_a25": "#a6c8e8", "sft_a50": "#6f9fd0", "sft_v9": "#2f5d8f",
+          "soup14": "#e45756"}
+CCOLOR = {"H": "#f2b134", "P": "#7fb7be", "R": "#9c89b8", "F": "#ef6f6c", "V": "#68b684",
+          "A": "#5b8def"}
 CNAME = {"H": "Hint", "P": "Probe", "R": "Repair", "F": "Feedback", "V": "Vote", "A": "Audit"}
 B = 2000
 RNG = np.random.default_rng(7506)
@@ -194,8 +198,16 @@ def main():
             hs = sorted({h for (w, h) in P if w == a} & {h for (w, h) in P if w == b})
             ranks[f"{a}~{b}"] = kendall([P[(a, h)].mean() for h in hs],
                                         [P[(b, h)].mean() for h in hs])
+        competence = {}
+        for w in ws:
+            accs = {h: 100 * P[(w2, h)].mean() for (w2, h) in P if w2 == w}
+            competence[w] = {"core": accs["core"], "all": accs["HPRFVA"],
+                             "best": max(accs.values()), "worst": min(accs.values()),
+                             "harness_gain_all": accs["HPRFVA"] - accs["core"],
+                             "harness_gain_best": max(accs.values()) - accs["core"]}
         summary[split] = {"main_effects": eff, "interactions": inter,
-                          "weight_gain_by_harness": gain, "kendall_across_weights": ranks}
+                          "weight_gain_by_harness": gain, "kendall_across_weights": ranks,
+                          "competence": competence}
 
     # ------------------------------------------------------ harness search
     ids_v, Pv, _ = splits["validation"]
@@ -255,24 +267,36 @@ def make_figures(splits, summary):
 
     plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.linewidth": 0.6,
                          "figure.dpi": 200})
-    colors = {"base": "#9aa5b1", "sft_v9": "#4c78a8", "soup14": "#e45756"}
+    colors = WCOLOR
     for split in splits:
         eff = summary[split]["main_effects"]
+        comp = summary[split]["competence"]
         ws = [w for w in WEIGHTS if f"{w}:H" in eff]
-        fig, ax = plt.subplots(figsize=(3.4, 2.1))
-        width = 0.8 / max(1, len(ws))
-        for i, w in enumerate(ws):
-            xs = np.arange(len(COMPONENTS)) + (i - (len(ws) - 1) / 2) * width
-            ys = [eff[f"{w}:{c}"]["effect"] for c in COMPONENTS]
-            lo = [ys[k] - eff[f"{w}:{c}"]["ci"][0] for k, c in enumerate(COMPONENTS)]
-            hi = [eff[f"{w}:{c}"]["ci"][1] - ys[k] for k, c in enumerate(COMPONENTS)]
-            ax.bar(xs, ys, width, color=colors[w], label=WLABEL[w], yerr=[lo, hi],
-                   error_kw={"elinewidth": 0.6, "capsize": 1.5})
+        fig, ax = plt.subplots(figsize=(3.4, 2.2))
+        xs = np.arange(len(ws))
+        ends = {}
+        for c in COMPONENTS:
+            ys = np.array([eff[f"{w}:{c}"]["effect"] for w in ws])
+            lo = np.array([eff[f"{w}:{c}"]["ci"][0] for w in ws])
+            hi = np.array([eff[f"{w}:{c}"]["ci"][1] for w in ws])
+            ax.fill_between(xs, lo, hi, color=CCOLOR[c], alpha=0.12, lw=0)
+            ax.plot(xs, ys, "-o", color=CCOLOR[c], ms=2.5, lw=1.1)
+            ends[c] = ys[-1]
+        # end labels, spread vertically so that they do not overlap
+        span = max(ends.values()) - min(min(ends.values()), 0) + 1e-9
+        gap = 0.075 * (ax.get_ylim()[1] - ax.get_ylim()[0])
+        placed = []
+        for c in sorted(COMPONENTS, key=lambda k: ends[k]):
+            y = ends[c] if not placed else max(ends[c], placed[-1] + gap)
+            placed.append(y)
+            ax.annotate(CNAME[c], (xs[-1], ends[c]), xytext=(xs[-1] + 0.12, y),
+                        textcoords="data", fontsize=6.0, va="center", color=CCOLOR[c])
         ax.axhline(0, color="k", lw=0.5)
-        ax.set_xticks(range(len(COMPONENTS)))
-        ax.set_xticklabels([CNAME[c] for c in COMPONENTS], fontsize=6.8)
-        ax.set_ylabel("Avg. effect (acc. points)")
-        ax.legend(frameon=False, ncol=3, loc="upper right", fontsize=7)
+        ax.set_xticks(xs)
+        ax.set_xticklabels([f"{WLABEL[w]}\n{comp[w]['core']:.0f}%" for w in ws], fontsize=6.5)
+        ax.set_xlim(-0.2, len(ws) - 0.15)
+        ax.set_xlabel("Policy (core-loop accuracy)", fontsize=7)
+        ax.set_ylabel("Main effect (acc. points)")
         ax.spines[["top", "right"]].set_visible(False)
         fig.tight_layout()
         fig.savefig(FIG / f"main_effects_{split}.pdf")
@@ -283,20 +307,21 @@ def make_figures(splits, summary):
         if all(full_factorial(P, w) for w in ("base", "soup14")):
             hs = sorted({h for (w, h) in P if w == "base"})
             fig, ax = plt.subplots(figsize=(3.4, 2.3))
-            for w in ("sft_v9", "soup14"):
+            for w in [w for w in WEIGHTS if w != "base"]:
                 if not full_factorial(P, w):
                     continue
                 x = [100 * P[("base", h)].mean() for h in hs]
                 y = [100 * (P[(w, h)].mean() - P[("base", h)].mean()) for h in hs]
-                ax.scatter(x, y, s=9, color=colors[w], label=f"{WLABEL[w]} $-$ Base", alpha=0.8,
+                ax.scatter(x, y, s=7, color=colors[w], label=f"{WLABEL[w]} $-$ Base", alpha=0.85,
                            edgecolor="none")
             for h in ("core", "HPRFVA"):
-                ax.annotate("core" if h == "core" else "all", (100 * P[("base", h)].mean(),
-                            100 * (P[("soup14", h)].mean() - P[("base", h)].mean())),
-                            fontsize=6, xytext=(3, 2), textcoords="offset points")
+                top = max(100 * (P[(w, h)].mean() - P[("base", h)].mean())
+                          for w in WEIGHTS if w != "base" and (w, h) in P)
+                ax.annotate("core" if h == "core" else "all", (100 * P[("base", h)].mean(), top),
+                            fontsize=6, xytext=(0, 4), textcoords="offset points", ha="center")
             ax.set_xlabel("Base-model accuracy with harness $H$ (%)")
-            ax.set_ylabel("Gain from training (points)")
-            ax.legend(frameon=False, fontsize=7)
+            ax.set_ylabel("Gain from the weights (points)")
+            ax.legend(frameon=False, fontsize=6.3, ncol=1, loc="center", bbox_to_anchor=(0.64, 0.6))
             ax.spines[["top", "right"]].set_visible(False)
             fig.tight_layout()
             fig.savefig(FIG / f"weight_gain_{split}.pdf")
@@ -313,7 +338,7 @@ def make_figures(splits, summary):
                 ax.scatter(xs, ys, s=8, color=colors[w], label=WLABEL[w], alpha=0.8, edgecolor="none")
             ax.set_xlabel("Mean charged tool calls per task")
             ax.set_ylabel("Accuracy (%)")
-            ax.legend(frameon=False, fontsize=7)
+            ax.legend(frameon=False, fontsize=6.3, ncol=2)
             ax.spines[["top", "right"]].set_visible(False)
             fig.tight_layout()
             fig.savefig(FIG / f"cost_{split}.pdf")

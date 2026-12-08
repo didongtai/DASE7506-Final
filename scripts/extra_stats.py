@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from harness.agent import COMPONENTS, harness_name  # noqa: E402
 
-W = ("base", "sft_v9", "soup14")
+W = ("base", "sft_a25", "sft_a50", "sft_v9", "soup14")
 
 
 def load(split, w, h):

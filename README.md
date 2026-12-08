@@ -7,8 +7,10 @@ An agent's score depends on its weights and on
 the harness around them, `score = J(theta, H)` (Lecture 10). This repository measures
 that coupling exhaustively for a small agent:
 
-- **theta, 3 policies** on `Qwen/Qwen3-0.6B`: the base model, a single-seed LoRA SFT
-  adapter, and a 14-checkpoint LoRA "soup".
+- **theta, 5 policies** on `Qwen/Qwen3-0.6B`: the base model (`base`), a single-seed LoRA SFT
+  adapter (`sft_v9`), two weight-space interpolations between them that scale the SFT update
+  by 1/4 and 1/2 (`sft_a25`, `sft_a50`: the same LoRA matrices with `lora_alpha` 16 and 32
+  instead of 64), and a 14-checkpoint LoRA "soup" (`soup14`).
 - **H, 64 harnesses**: every on/off combination of six components (shared hints, DB-value
   probing, deterministic AST repair, execution-feedback revision, multi-view voting,
   structural audit) around a fixed core loop.
@@ -16,7 +18,7 @@ that coupling exhaustively for a small agent:
   tasks, disjoint schemas; a task is correct only if the submitted query is right on all
   three grading databases), run through the official tools, budget and scorer.
 
-All 3 x 64 x (120 + 240) = 69,120 episodes are reproducible **exactly, on CPU, in minutes**
+All 5 x 64 x (120 + 240) = 115,200 episodes are reproducible **exactly, on CPU, in minutes**
 from the shipped completion cache, or regenerated live on a GPU.
 
 ## Repository layout
@@ -25,7 +27,7 @@ from the shipped completion cache, or regenerated live on a GPU.
 |---|---|
 | `harness/agent.py` | The modular harness (6 switchable components), official `create_agent` entry point |
 | `harness/llm.py` | Local model backend with an exact content-addressed completion cache |
-| `harness/weights.py` | The three weight settings and where their files live |
+| `harness/weights.py` | The five weight settings and where their files live |
 | `harness/sql_utils.py` | SQL parsing, repair and audit helpers (reused from my MP3 code) |
 | `mp3_sql/` | Unchanged official DASE7506 MP3 environment, data and scorer (CC BY-SA 4.0, see `NOTICE_MP3_BENCHMARK`) |
 | `scripts/run_grid.py` | Runs (weights x harness) cells with the official tools and scorer |
@@ -35,7 +37,7 @@ from the shipped completion cache, or regenerated live on a GPU.
 | `scripts/feedback_variants.py` | Follow-up experiment: greedy vs sampled (Fs) vs re-sampled (Rs) Feedback |
 | `scripts/draw_pipeline.py` | Draws the harness pipeline figure |
 | `scripts/compare_grids.py` | Checks a replayed grid against the shipped one, cell by cell and trace by trace |
-| `scripts/fetch_checkpoints.py` | Downloads the two LoRA adapters and verifies SHA-256 |
+| `scripts/fetch_checkpoints.py` | Downloads the two LoRA adapters, derives the two interpolated ones, verifies SHA-256 |
 | `results/llm_cache/*.jsonl` | Every model completion used in the paper (prompt, output, tokens) |
 | `results/grid/<split>/<weights>/<harness>.json` | Per-cell official score, per-task outcome, costs, official prediction document |
 | `results/grid_fs/`, `results/grid_rs/` | The 32 Feedback cells per policy and split with sampled (Fs) and re-sampled (Rs) revisions |
@@ -69,14 +71,14 @@ pip install -r requirements-live.txt       # only for live generation
 python -m mp3_sql.check_data               # verifies the benchmark hashes
 ```
 
-## Reproduce all results (CPU, replay: ~15 min main grid + ~15 min follow-up, single process)
+## Reproduce all results (CPU, replay: ~20 min main grid + ~40 min follow-up, single process)
 
 ```bash
-# 1. All 3 weights x 64 harnesses on validation and test, from the completion cache,
-#    written next to the shipped results (measured: ~5 min validation + ~10 min test
-#    on a laptop CPU, single process)
-python scripts/run_grid.py --split validation --weights base sft_v9 soup14 --harness all --out results/replay
-python scripts/run_grid.py --split test       --weights base sft_v9 soup14 --harness all --out results/replay
+# 1. All 5 weights x 64 harnesses on validation and test, from the completion cache,
+#    written next to the shipped results (measured: ~7 min validation + ~14 min
+#    test on a laptop CPU, single process); --weights defaults to all five policies
+python scripts/run_grid.py --split validation --harness all --out results/replay
+python scripts/run_grid.py --split test       --harness all --out results/replay
 # 2. Check that every cell, task outcome and tool trace equals the shipped grid
 python scripts/compare_grids.py results/grid results/replay
 # 3. Effects, interactions, harness search/transfer, figures and tables (reads results/grid)
@@ -100,7 +102,8 @@ python report/build_report.py
 On Windows PowerShell, run the loop in step 4 as eight explicit `run_grid.py` commands.
 
 Expected output of step 2:
-`reference cells 384  missing 0  outcome mismatches 0  trace-only mismatches 0`.
+`reference cells 640  missing 0  outcome mismatches 0  trace-only mismatches 0`
+(and 320 for each of the two follow-up checks).
 In replay mode every completion must be found in `results/llm_cache/`; a missing
 completion is counted in the `llm_err` field printed for each cell. All shipped runs have
 `llm_err = 0`. To analyse your own replay instead of the shipped grid, run it with the
@@ -122,12 +125,16 @@ python -m mp3_sql.score   --split test --predictions outputs/test.json --output 
 1. Download the base model at the pinned revision:
    `huggingface-cli download Qwen/Qwen3-0.6B --revision c1899de289a04d12100db370d81485cdf75e47ca --local-dir checkpoints/Qwen3-0.6B`
 2. Download the adapters: `python scripts/fetch_checkpoints.py` (from this repository's GitHub release; verifies SHA-256).
+   The same script derives `sft_a25` and `sft_a50` locally from `sft_v9` (identical weights,
+   `lora_alpha` 16 and 32 in `adapter_config.json`) and checks their config hashes.
 3. Move or delete `results/llm_cache/` and run with `--llm-mode live`, e.g.
    `python scripts/run_grid.py --split validation --harness all --llm-mode live`.
 
    The follow-up cells were generated the same way, e.g.
    `python scripts/run_grid.py --split test --harness allF --feedback sample --llm-mode live --out results/grid_fs`
-   (and `--feedback resample --out results/grid_rs`); this took 2 h 20 min for all 384 cells.
+   (and `--feedback resample --out results/grid_rs`); this took 2 h 20 min for the 384 cells of
+   `base`, `sft_v9` and `soup14` and 1 h 35 min for the 256 cells of `sft_a25` and `sft_a50`.
+   The interpolated policies' main grid (256 cells) took 1 h live.
 
 Live generation used bf16 on an RTX 5060 Laptop GPU (8 GB), at most 256 new tokens and at most
 6 completions per task. The main grid uses greedy decoding; the follow-up samples at T=0.8,

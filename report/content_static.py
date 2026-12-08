@@ -151,7 +151,7 @@ REPRO = (
 )
 
 REFS = [
-    "Y. Lee, R. Nair, Q. Zhang, K. Lee, O. Khattab, and C. Finn, “Meta-Harness,” arXiv:2603.28052, 2026.",
+    "Y. Lee <i>et al.</i>, “Meta-Harness,” arXiv:2603.28052, 2026.",
     "B. Böckeler, “Harness engineering for coding agent users,” martinfowler.com, Apr. 2026.",
     "J. Lin <i>et al.</i>, “Agentic harness engineering,” arXiv:2604.25850, 2026.",
     "M. Lin <i>et al.</i>, “Harness updating is not harness benefit,” arXiv:2605.30621, 2026.",

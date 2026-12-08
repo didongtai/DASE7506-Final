@@ -6,6 +6,7 @@ float-like figures/tables placed in the flow.
 """
 from __future__ import annotations
 
+from reportlab import rl_config
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.pagesizes import letter
@@ -16,6 +17,8 @@ from reportlab.platypus import (BaseDocTemplate, Frame, FrameBreak, Image, KeepT
                                 TableStyle)
 
 import os as _os
+
+rl_config.invariant = 1  # byte-identical PDF on every build
 
 from reportlab.lib.fonts import addMapping
 from reportlab.pdfbase import pdfmetrics

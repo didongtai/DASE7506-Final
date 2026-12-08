@@ -4,6 +4,9 @@
 """
 from __future__ import annotations
 
+import os
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")  # reproducible PDF timestamps
+
 import itertools
 import json
 import sys
@@ -150,8 +153,8 @@ def main():
                          "correct": int(v.sum()), "accuracy": 100 * v.mean(),
                          "tool_calls": cost[(w, h)][0], "completions": cost[(w, h)][1],
                          "llm_tokens": cost[(w, h)][2]})
-    (OUT / "all_cells.json").write_text(json.dumps(rows, indent=1))
-    with (OUT / "all_cells.csv").open("w", encoding="utf-8") as fh:
+    (OUT / "all_cells.json").write_text(json.dumps(rows, indent=1), newline="\n")
+    with (OUT / "all_cells.csv").open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("split,weights,harness,n,correct,accuracy,tool_calls,completions,llm_tokens\n")
         for r in rows:
             fh.write(f"{r['split']},{r['weights']},{r['harness']},{r['n']},{r['correct']},"
@@ -235,7 +238,7 @@ def main():
                 tests[f"{h}: base vs soup14"] = mcnemar(Pt[("base", h)], Pt[("soup14", h)])
         summary["mcnemar_test"] = tests
 
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=1))
+    (OUT / "summary.json").write_text(json.dumps(summary, indent=1), newline="\n")
     print(json.dumps(summary, indent=1)[:6000])
     try:
         make_figures(splits, summary)
@@ -333,11 +336,11 @@ def make_tables(splits, summary):
                 v = P.get((w, h))
                 cells.append(f"{100 * v.mean():.1f}" if v is not None else "--")
             lines.append((split, h, cells))
-    with (TAB / "selected_cells.tex").open("w") as fh:
+    with (TAB / "selected_cells.tex").open("w", encoding="utf-8", newline="\n") as fh:
         for split, h, cells in lines:
             label = "core" if h == "core" else ("all six" if h == "HPRFVA" else f"core + {CNAME[h]}")
             fh.write(f"{split} & {label} & " + " & ".join(cells) + r" \\" + "\n")
-    with (TAB / "main_effects.tex").open("w") as fh:
+    with (TAB / "main_effects.tex").open("w", encoding="utf-8", newline="\n") as fh:
         for split in splits:
             eff = summary[split]["main_effects"]
             for c in COMPONENTS:

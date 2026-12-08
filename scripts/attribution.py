@@ -12,6 +12,9 @@ like the main effects in analyze.py. The main effect used in the paper is the Ba
 """
 from __future__ import annotations
 
+import os
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")  # reproducible PDF timestamps
+
 import itertools
 import json
 import math
@@ -102,7 +105,7 @@ def main():
                     "interaction": round(100 * float(vwh - vw - vh + v0), 2)}
         res[split] = r
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "attribution.json").write_text(json.dumps(res, indent=1))
+    (OUT / "attribution.json").write_text(json.dumps(res, indent=1), newline="\n")
     make_figure(res)
     for split, r in res.items():
         print(split)

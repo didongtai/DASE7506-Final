@@ -92,7 +92,7 @@ def main():
                 info["HPRA_acc"] = round(base_cell["accuracy"], 2)
             res[split][w] = info
     res["mechanism_test_core_F"] = mechanism("test")
-    OUT.write_text(json.dumps(res, indent=1))
+    OUT.write_text(json.dumps(res, indent=1), newline="\n")
     print(json.dumps(res, indent=1))
 
 

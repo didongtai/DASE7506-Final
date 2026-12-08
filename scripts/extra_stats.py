@@ -86,7 +86,7 @@ def main():
     summary = json.loads((ROOT / "results" / "analysis" / "summary.json").read_text())
     out["greedy_paths"] = {w: summary["search"][w]["greedy_path"] for w in W}
     path = ROOT / "results" / "analysis" / "extra_stats.json"
-    path.write_text(json.dumps(out, indent=1))
+    path.write_text(json.dumps(out, indent=1), newline="\n")
     print(json.dumps(out, indent=1))
 
 

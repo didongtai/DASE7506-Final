@@ -1,6 +1,9 @@
 """Draw the harness pipeline figure (report Fig. 1): python scripts/draw_pipeline.py"""
 from __future__ import annotations
 
+import os
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")  # reproducible PDF timestamps
+
 from pathlib import Path
 
 import matplotlib

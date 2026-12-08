@@ -1,0 +1,144 @@
+{
+ "oracle:validation:base": 93,
+ "oracle:validation:sft_v9": 108,
+ "oracle:validation:soup14": 109,
+ "oracle:test:base": 189,
+ "oracle:test:sft_v9": 207,
+ "oracle:test:soup14": 209,
+ "feedback:base": {
+  "triggered": 122,
+  "repeated_query": 110,
+  "fixed_vs_core": 0,
+  "broken_vs_core": 0
+ },
+ "feedback:sft_v9": {
+  "triggered": 62,
+  "repeated_query": 55,
+  "fixed_vs_core": 1,
+  "broken_vs_core": 0
+ },
+ "feedback:soup14": {
+  "triggered": 62,
+  "repeated_query": 56,
+  "fixed_vs_core": 3,
+  "broken_vs_core": 0
+ },
+ "failures:base:core": {
+  "false_pass": 21,
+  "no_public_match": 122
+ },
+ "failures:base:HPRA": {
+  "false_pass": 32,
+  "no_public_match": 30
+ },
+ "failures:base:HPRFVA": {
+  "false_pass": 39,
+  "no_public_match": 24
+ },
+ "failures:sft_v9:core": {
+  "false_pass": 10,
+  "no_public_match": 62
+ },
+ "failures:sft_v9:HPRA": {
+  "false_pass": 17,
+  "no_public_match": 18
+ },
+ "failures:sft_v9:HPRFVA": {
+  "false_pass": 16,
+  "no_public_match": 20
+ },
+ "failures:soup14:core": {
+  "false_pass": 11,
+  "no_public_match": 62
+ },
+ "failures:soup14:HPRA": {
+  "false_pass": 19,
+  "no_public_match": 18
+ },
+ "failures:soup14:HPRFVA": {
+  "false_pass": 16,
+  "no_public_match": 18
+ },
+ "cost:base:core": {
+  "tool_calls": 2.3,
+  "completions": 1.0
+ },
+ "cost:base:HPRA": {
+  "tool_calls": 4.692,
+  "completions": 1.0
+ },
+ "cost:base:HPRFVA": {
+  "tool_calls": 5.558,
+  "completions": 2.171
+ },
+ "cost:sft_v9:core": {
+  "tool_calls": 2.883,
+  "completions": 1.0
+ },
+ "cost:sft_v9:HPRA": {
+  "tool_calls": 5.138,
+  "completions": 1.0
+ },
+ "cost:sft_v9:HPRFVA": {
+  "tool_calls": 5.442,
+  "completions": 2.112
+ },
+ "cost:soup14:core": {
+  "tool_calls": 2.883,
+  "completions": 1.0
+ },
+ "cost:soup14:HPRA": {
+  "tool_calls": 5.117,
+  "completions": 1.0
+ },
+ "cost:soup14:HPRFVA": {
+  "tool_calls": 5.267,
+  "completions": 2.108
+ },
+ "vote_given_hint:validation:base": {
+  "hint_off": 7.08,
+  "hint_on": -1.67
+ },
+ "vote_given_hint:validation:sft_v9": {
+  "hint_off": 2.29,
+  "hint_on": -0.83
+ },
+ "vote_given_hint:validation:soup14": {
+  "hint_off": 1.25,
+  "hint_on": 0.42
+ },
+ "vote_given_hint:test:base": {
+  "hint_off": 6.04,
+  "hint_on": 0.31
+ },
+ "vote_given_hint:test:sft_v9": {
+  "hint_off": 1.67,
+  "hint_on": 0.21
+ },
+ "vote_given_hint:test:soup14": {
+  "hint_off": 1.25,
+  "hint_on": 1.04
+ },
+ "greedy_paths": {
+  "base": [
+   "core",
+   "H",
+   "HR",
+   "HRA",
+   "HPRA"
+  ],
+  "sft_v9": [
+   "core",
+   "H",
+   "HR",
+   "HRF"
+  ],
+  "soup14": [
+   "core",
+   "H",
+   "HR",
+   "HPR",
+   "HPRA"
+  ]
+ }
+}
